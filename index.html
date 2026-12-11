@@ -2,12 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="./src/assets/logo.png" />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Money Estate</title>
+    <meta
+      name="description"
+      content="MoneyEstate — Trusted Gurugram real estate advisory for residential, commercial, builder floors, and RERA-verified plots across DLF, Golf Course Road, Sector 39, and Sohna Road."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var m = localStorage.getItem('moneyestate-mode');
+        if (m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
+    <title>MoneyEstate | Gurugram Real Estate Advisory</title>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

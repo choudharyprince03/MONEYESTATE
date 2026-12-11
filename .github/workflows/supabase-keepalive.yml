@@ -1,0 +1,33 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "SUPABASE_URL or SUPABASE_ANON_KEY secret is not configured; skipping."
+            exit 0
+          fi
+          BASE_URL="${SUPABASE_URL%/}"
+          BASE_URL="${BASE_URL%/rest/v1}"
+          BASE_URL="${BASE_URL%/}"
+          AUTH_ARGS=()
+          case "$SUPABASE_ANON_KEY" in
+            sb_publishable_*|sb_secret_*) ;;
+            *) AUTH_ARGS=(-H "Authorization: Bearer $SUPABASE_ANON_KEY") ;;
+          esac
+          curl -fsS \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            "${AUTH_ARGS[@]}" \
+            "$BASE_URL/rest/v1/properties?select=id&limit=1" > /dev/null
+          echo "Supabase keepalive ping succeeded."
