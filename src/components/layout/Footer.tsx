@@ -1,13 +1,13 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
-import { useSettings } from '../../contexts/SettingsContext';
-import { buildWhatsAppUrl } from '../../lib/format';
+import { Link } from "react-router-dom";
+import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { useSettings } from "../../contexts/SettingsContext";
+import { buildWhatsAppUrl } from "../../lib/format";
 
 export function Footer() {
   const { settings } = useSettings();
-  const phone = settings.phone ?? '+91 98110 00000';
+  const phone = settings.phone ?? "+91 98110 00000";
   const whatsapp = settings.whatsapp ?? phone;
-  const email = settings.email ?? 'contact@moneyestate.in';
+  const email = settings.email ?? "contact@moneyestate.in";
 
   return (
     <footer className="border-t border-line bg-surface text-muted">
@@ -19,7 +19,7 @@ export function Footer() {
               <a
                 href={buildWhatsAppUrl(
                   whatsapp,
-                  'Hi, I would like to connect with MoneyEstate regarding Gurugram properties.',
+                  "Hi, I would like to connect with MoneyEstate regarding Gurugram properties.",
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -45,10 +45,10 @@ export function Footer() {
               </h3>
               <ul className="mt-4 space-y-3 text-sm">
                 {[
-                  ['/listings', 'Listings'],
-                  ['/sell', 'Sell Property'],
-                  ['/services', 'Services'],
-                  ['/contact', 'Contact'],
+                  ["/listings", "Listings"],
+                  ["/sell", "Sell Property"],
+                  ["/services", "Services"],
+                  ["/contact", "Contact"],
                 ].map(([to, label]) => (
                   <li key={to}>
                     <Link
@@ -71,13 +71,13 @@ export function Footer() {
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <span>
                     {settings.office_address ??
-                      'Sector 39, Gurugram, Haryana 122003'}
+                      "Sector 39, Gurugram, Haryana 122003"}
                   </span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Phone className="h-4 w-4 shrink-0 text-accent" />
                   <a
-                    href={`tel:${phone.replace(/\s+/g, '')}`}
+                    href={`tel:${phone.replace(/\s+/g, "")}`}
                     className="text-muted transition-colors hover:text-accent"
                   >
                     {phone}
@@ -98,10 +98,18 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} {settings.business_name ?? 'MoneyEstate'}.{' '}
-            Led by {settings.director_name ?? 'Vikas Singh'}.
-            {settings.rera_note ? ` ${settings.rera_note}` : ''}
+          <p className="flex items-center gap-3">
+            <img
+              src="/logo.png"
+              alt=""
+              className="h-8 w-8 shrink-0 rounded-lg"
+            />
+            <span>
+              © {new Date().getFullYear()}{" "}
+              {settings.business_name ?? "MoneyEstate"}. Led by{" "}
+              {settings.director_name ?? "Vikas Singh"}.
+              {settings.rera_note ? ` ${settings.rera_note}` : ""}
+            </span>
           </p>
           <div className="flex items-center gap-5">
             {settings.business_hours && <span>{settings.business_hours}</span>}

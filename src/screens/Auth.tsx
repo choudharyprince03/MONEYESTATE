@@ -103,6 +103,7 @@ export default function Auth({ mode }: { mode: Mode }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1] }}
         >
+          <img src="/logo.png" alt="MoneyEstate" className="mb-8 h-14 w-14 rounded-2xl" />
           {confirmEmail ? (
             <div role="status">
               <h1 className="t-section">Check your email</h1>

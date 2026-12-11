@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Lock, Loader2, ArrowLeft } from 'lucide-react';
+import { Loader2, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { adminLoginSchema } from '../../lib/validators';
 import { DocumentHead } from '../../components/seo/DocumentHead';
@@ -53,9 +53,7 @@ export function AdminLogin() {
 
       <div className="apple-card w-full max-w-md rounded-2xl p-6 sm:p-8">
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-white shadow-sm">
-            <Lock className="h-6 w-6" aria-hidden="true" />
-          </div>
+          <img src="/logo.png" alt="MoneyEstate" className="mb-4 h-14 w-14 rounded-2xl" />
           <h1 className="apple-title-2 text-2xl font-semibold text-ink">
             Owner Login
           </h1>

@@ -29,7 +29,7 @@ export function DocumentHead({
   title,
   description,
   canonicalPath,
-  ogImage = '/photos/dlf-almeda-1.jpg',
+  ogImage = '/og-logo.png',
   ogType = 'website',
   jsonLd,
 }: DocumentHeadProps) {
