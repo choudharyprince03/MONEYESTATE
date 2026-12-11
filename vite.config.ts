@@ -9,7 +9,7 @@ function requireSupabaseEnv(): Plugin {
     configResolved(config) {
       const env = loadEnv(config.mode, process.cwd(), 'VITE_');
       const missing = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'].filter(
-        (key) => !env[key] && !process.env[key],
+        (key) => !env[key] && !process.env[key] && !process.env[key.replace('VITE_', '')],
       );
       if (missing.length > 0) {
         config.logger.warn(
@@ -21,7 +21,18 @@ function requireSupabaseEnv(): Plugin {
   };
 }
 
+/** Hosts often get the un-prefixed names (SUPABASE_URL). Accept those too; both values are public by design. */
+const fromHost = (name: string) => process.env[`VITE_${name}`] || process.env[name] || '';
+const hostEnv: Record<string, string> = {};
+if (!process.env.VITE_SUPABASE_URL && process.env.SUPABASE_URL) {
+  hostEnv['import.meta.env.VITE_SUPABASE_URL'] = JSON.stringify(fromHost('SUPABASE_URL'));
+}
+if (!process.env.VITE_SUPABASE_ANON_KEY && process.env.SUPABASE_ANON_KEY) {
+  hostEnv['import.meta.env.VITE_SUPABASE_ANON_KEY'] = JSON.stringify(fromHost('SUPABASE_ANON_KEY'));
+}
+
 export default defineConfig({
+  define: hostEnv,
   plugins: [react(), requireSupabaseEnv()],
   build: {
     rollupOptions: {
