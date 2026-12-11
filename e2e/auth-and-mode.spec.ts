@@ -75,3 +75,16 @@ test('Mode: dark/light toggle switches, persists across reload and switches back
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
     .toBe('rgb(255, 255, 255)');
 });
+
+test('Mobile menu: opens full height with every link and the auth buttons visible', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  const drawer = page.locator('#mobile-nav-drawer');
+  await expect(drawer).toBeVisible();
+  const box = await drawer.boundingBox();
+  expect(box!.height).toBeGreaterThan(400);
+  for (const name of ['Home', 'Listings', 'Sell Property', 'Services', 'Contact', 'Log in', 'Sign up']) {
+    await expect(drawer.getByRole('link', { name })).toBeInViewport();
+  }
+});
