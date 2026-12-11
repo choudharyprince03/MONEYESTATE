@@ -8,8 +8,8 @@ Read this before building or changing any UI.
 - **The home hero is a full-bleed photograph with a transparent nav, a white serif headline with one italic accent word, and a white search bar over the photo. Never put a listing card or listing photo inside the hero.**
   Why: the owner supplied two reference screenshots of this layout; the earlier text-and-ledger hero and the DLF Almeda card were rejected. *Inferred:* a single listing image in the hero looked dull and is not what a hero is for.
   <!-- 2026-12-11: "remove this image from herosection, and redesign the hero section" / "this is the reference, inspiration, make it like this, premium" -->
-- **Use the supplied MoneyEstate logo (`public/logo.png`, also the favicon). Never redraw it or substitute a text mark.**
-  Why: the owner supplied a specific logo. Status: the 512x512 file still has to be saved into `public/logo.png`.
+- **Use the supplied MoneyEstate logo. `public/logo.png` is the cropped M emblem (navbar and favicon, on its pale-green tile); `public/logo-full.png` is the full lockup with wordmark. Never redraw it or substitute a text mark.**
+  Why: the owner supplied a specific logo; the wordmark is unreadable at navbar size, so the emblem is cropped from it.
   <!-- 2026-12-11: "use this logo." -->
 - **Any `fixed` or `absolute` panel opened from the header (mobile menu, popovers) must be rendered outside `<header>`.**
   Why: the header has a `backdrop-filter`, which makes it the containing block for fixed descendants and collapses them to the bar's height. This broke the mobile menu.

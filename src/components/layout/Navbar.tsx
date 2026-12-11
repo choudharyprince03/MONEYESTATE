@@ -91,7 +91,7 @@ export function Navbar() {
             <img
               src="/logo.png"
               alt=""
-              className="h-9 w-9 rounded-xl object-contain"
+              className="h-10 w-10 rounded-xl object-contain"
             />
             <div className="flex flex-col">
               <span
