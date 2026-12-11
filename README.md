@@ -76,20 +76,22 @@ npx playwright test   # End-to-end browser tests
      ```
 3. **Get a Free Web3Forms Key (Lead Email Alerts)**
    - Visit [web3forms.com](https://web3forms.com), enter Vikas's email, and copy the free Access Key.
-4. **Deploy to Cloudflare Pages**
+4. **Deploy (Cloudflare Pages or Vercel)**
+   - *Vercel:* import the repo; `vercel.json` already handles page refreshes and deep links. Add the variables below under **Settings → Environment Variables** for Production **and** Preview, then redeploy. Without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` a deployed build cannot reach the database. Note: social-share meta tags, the sitemap and `/api/notify-lead` live in `functions/` and only run on Cloudflare Pages; on Vercel the site works, but those three are skipped (lead email falls back to Web3Forms).
    - Connect this GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
    - Build command: `npm run build` | Output directory: `dist`.
-   - Add Environment Variables (Production & Preview):
+   - *Cloudflare:* add Environment Variables (Production & Preview):
      - `VITE_SUPABASE_URL` = your Supabase Project URL
      - `VITE_SUPABASE_ANON_KEY` = your Supabase `anon` public key (never `service_role`)
      - `VITE_WEB3FORMS_ACCESS_KEY` = your Web3Forms key
      - `VITE_SITE_URL` = your Cloudflare Pages URL (or custom domain)
-5. **Enable 3-Day Supabase Keep-Alive**
+5. **Allow customer sign-ups.** In Supabase → **Authentication → URL Configuration** set *Site URL* to your deployed address and add it (plus `/**`) to *Redirect URLs*. With *Confirm email* on, new customers get a confirmation email first (Supabase's built-in sender is rate-limited; add custom SMTP for real traffic).
+6. **Enable 3-Day Supabase Keep-Alive**
    - In GitHub Repo → **Settings → Secrets and variables → Actions**, add:
      - `SUPABASE_URL`
      - `SUPABASE_ANON_KEY`
    - This keeps the free Supabase database from pausing during quiet weeks.
-6. **Attach Custom Domain (Optional)**
+7. **Attach Custom Domain (Optional)**
    - In Cloudflare Pages → **Custom domains**, add `moneyestate.in` and update `VITE_SITE_URL`.
 
 ---

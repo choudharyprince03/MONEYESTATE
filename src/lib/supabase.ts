@@ -10,4 +10,11 @@ const supabaseUrl = rawSupabaseUrl
 const supabaseAnonKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY || 'local-anon-key';
 
+if (import.meta.env.PROD && !import.meta.env.VITE_SUPABASE_URL) {
+  console.error(
+    'MoneyEstate: VITE_SUPABASE_URL is not set for this deployment, so listings, leads and login cannot load. ' +
+      'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your host settings and redeploy.',
+  );
+}
+
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
