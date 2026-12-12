@@ -470,6 +470,7 @@ h3 {
 .dark .text-emerald-900,
 .dark .text-emerald-800 { color: rgb(167 243 208); }
 .dark .bg-amber-100\/90 { background-color: rgb(120 53 15 / 0.35); }
+.dark .border-amber-200 { border-color: rgb(180 83 9 / 0.6); }
 .dark .text-amber-900,
 .dark .text-amber-800 { color: rgb(253 230 138); }
 
@@ -520,4 +521,21 @@ html.mode-fade *::after {
 .float-y { animation: float-y 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track, .float-y { animation: none; }
+}
+
+/* ---------- MapLibre controls & dark mode attribution ---------- */
+.maplibregl-control-container {
+  z-index: 25;
+}
+.dark .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background-color: rgb(var(--surface) / 0.92);
+  color: rgb(var(--muted));
+  border: 1px solid rgb(var(--line));
+}
+.dark .maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: rgb(var(--ink));
+}
+.dark .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+  filter: invert(1);
 }

@@ -14,6 +14,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SEED_PATH = path.join(ROOT_DIR, 'supabase', 'seed.json');
+const GURGAON_SEED_PATH = path.join(ROOT_DIR, 'src', 'data', 'gurgaonSocieties.json');
 
 const PORT = Number(process.env.MOCK_PORT || 54321);
 const ADMIN_EMAIL = process.env.MOCK_ADMIN_EMAIL || 'admin@moneyestate.in';
@@ -46,11 +47,37 @@ const storageObjects = new Map();
 function loadSeed() {
   const raw = fs.readFileSync(SEED_PATH, 'utf8');
   const parsed = JSON.parse(raw);
+
+  let societies = [];
+  let societyConfigs = [];
+  if (fs.existsSync(GURGAON_SEED_PATH)) {
+    const gRaw = JSON.parse(fs.readFileSync(GURGAON_SEED_PATH, 'utf8'));
+    for (const s of gRaw.societies || []) {
+      const { configs = [], ...societyFields } = s;
+      societies.push({
+        ...societyFields,
+        created_at: '2026-01-01T00:00:00.000Z',
+        updated_at: '2026-01-01T00:00:00.000Z',
+      });
+      for (const cfg of configs) {
+        societyConfigs.push({
+          id: crypto.randomUUID(),
+          society_id: societyFields.id,
+          ...cfg,
+        });
+      }
+    }
+  }
+
   return {
     properties: structuredClone(parsed.properties || []),
     leads: structuredClone(parsed.leads || []),
     testimonials: structuredClone(parsed.testimonials || []),
     site_settings: structuredClone(parsed.site_settings || []),
+    societies,
+    society_configs: societyConfigs,
+    shortlists: [],
+    society_leads: [],
     admin_users: [
       {
         user_id: ADMIN_USER_ID,
@@ -475,15 +502,19 @@ async function handleRest(req, res, urlObj, table) {
     if (table === 'admin_users') {
       return sendJson(res, 403, { code: '42501', message: 'permission denied for table admin_users' });
     }
-    if (table === 'leads') {
+    if (table === 'leads' || table === 'society_leads') {
       if (method !== 'POST') {
-        return sendJson(res, 403, { code: '42501', message: 'permission denied for table leads' });
+        return sendJson(res, 403, { code: '42501', message: `permission denied for table ${table}` });
       }
       if (prefer.returnRepresentation) {
         return sendJson(res, 403, {
           code: '42501',
-          message: 'new row violates row-level security policy for table "leads"',
+          message: `new row violates row-level security policy for table "${table}"`,
         });
+      }
+    } else if (table === 'shortlists') {
+      if (!auth.user) {
+        return sendJson(res, 401, { code: '42501', message: 'Authentication required for shortlists' });
       }
     } else if (method !== 'GET') {
       return sendJson(res, 403, {
@@ -498,6 +529,9 @@ async function handleRest(req, res, urlObj, table) {
     if (!auth.isAdmin) {
       if (table === 'properties') rows = rows.filter((r) => r.status === 'PUBLISHED');
       if (table === 'testimonials') rows = rows.filter((r) => r.is_published === true);
+      if (table === 'shortlists' && auth.user) {
+        rows = rows.filter((r) => r.user_id === auth.user.id);
+      }
     }
 
     rows = applyQueryFilters(rows, urlObj.searchParams);
@@ -518,7 +552,14 @@ async function handleRest(req, res, urlObj, table) {
     }
 
     const sliced = rows.slice(start, end);
-    const projected = projectColumns(sliced, urlObj.searchParams.get('select'));
+    const selectParam = urlObj.searchParams.get('select');
+    let projected = projectColumns(sliced, selectParam);
+    if (table === 'societies' && selectParam && selectParam.includes('configs:society_configs')) {
+      projected = projected.map((row) => ({
+        ...row,
+        configs: db.society_configs.filter((c) => c.society_id === row.id),
+      }));
+    }
     const headers = {};
     if (prefer.countExact) {
       headers['Content-Range'] = sliced.length
@@ -568,6 +609,43 @@ async function handleRest(req, res, urlObj, table) {
         };
         db.leads.unshift(record);
         inserted.push(record);
+      } else if (table === 'society_leads') {
+        const record = {
+          id: item.id || crypto.randomUUID(),
+          society_ids: Array.isArray(item.society_ids) ? item.society_ids : [],
+          intent: item.intent || 'site_visit',
+          budget_label: String(item.budget_label ?? ''),
+          bhk_pref: String(item.bhk_pref ?? ''),
+          name: String(item.name ?? '').trim(),
+          phone: String(item.phone ?? ''),
+          filter_context: item.filter_context ?? {},
+          source_url: String(item.source_url ?? ''),
+          status: 'new',
+          notes: '',
+          honeypot: '',
+          created_at: now,
+          updated_at: now,
+        };
+        db.society_leads.unshift(record);
+        inserted.push(record);
+      } else if (table === 'shortlists') {
+        const userId = auth.user?.id ?? item.user_id;
+        const existing = db.shortlists.find(
+          (r) => r.user_id === userId && r.society_id === item.society_id,
+        );
+        if (existing) {
+          inserted.push(existing);
+        } else {
+          const record = {
+            id: item.id || crypto.randomUUID(),
+            user_id: userId,
+            society_id: item.society_id,
+            notes: item.notes ?? '',
+            created_at: now,
+          };
+          db.shortlists.push(record);
+          inserted.push(record);
+        }
       } else if (table === 'properties') {
         const record = {
           id: item.id || crypto.randomUUID(),
@@ -635,7 +713,14 @@ async function handleRest(req, res, urlObj, table) {
         return sendJson(res, 400, { code: '23514', message: 'Invalid lead status' });
       }
       Object.assign(row, body);
-      if ('updated_at' in row || table === 'properties' || table === 'leads' || table === 'site_settings') {
+      if (
+        'updated_at' in row ||
+        table === 'properties' ||
+        table === 'leads' ||
+        table === 'site_settings' ||
+        table === 'societies' ||
+        table === 'society_leads'
+      ) {
         row.updated_at = now;
       }
       updated.push(row);

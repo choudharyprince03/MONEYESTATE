@@ -17,6 +17,8 @@ import SellProperty from './screens/SellProperty';
 import Services from './screens/Services';
 import SingleProperty from './screens/SingleProperty';
 
+const Explore = lazy(() => import('./screens/Explore'));
+
 const AdminLogin = lazy(() =>
   import('./screens/admin/AdminLogin').then((m) => ({
     default: m.AdminLogin,
@@ -35,6 +37,17 @@ function AdminLoadingFallback() {
       <div className="flex items-center gap-3">
         <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-900 border-t-transparent" />
         <span className="text-sm font-medium">Loading admin workspace...</span>
+      </div>
+    </div>
+  );
+}
+
+function ExploreLoadingFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-surface text-muted">
+      <div className="flex items-center gap-3">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+        <span className="text-sm font-medium">Loading Gurgaon Flat Finder…</span>
       </div>
     </div>
   );
@@ -76,6 +89,18 @@ export function App() {
                     <Home />
                   </Layout>
                 }
+              />
+              <Route
+                path="/explore"
+                element={
+                  <Suspense fallback={<ExploreLoadingFallback />}>
+                    <Explore />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/gurgaon-finder"
+                element={<Navigate to="/explore" replace />}
               />
               <Route
                 path="/listings"

@@ -13,6 +13,7 @@ import { Reveal, Stagger, StaggerItem } from '../components/motion/Reveal';
 import { SplitHeading } from '../components/motion/SplitHeading';
 import { gsap, NO_REDUCED_MOTION, useGSAP } from '../lib/gsap';
 import { LeadCaptureForm } from '../components/leads/LeadCaptureForm';
+import { ExplorerTeaserSection } from '../components/explorer/ExplorerTeaserSection';
 import { PropertyCard } from '../components/property/PropertyCard';
 import { DocumentHead } from '../components/seo/DocumentHead';
 import { useSettings } from '../contexts/SettingsContext';
@@ -333,6 +334,11 @@ export default function Home() {
           )}
         </div>
       </section>
+
+      {/* Gurgaon Society Explorer Teaser */}
+      <div className="border-t border-line">
+        <ExplorerTeaserSection />
+      </div>
 
       {/* Sectors */}
       <section className="border-t border-line bg-surface py-20 sm:py-28">

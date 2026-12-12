@@ -10,6 +10,7 @@ import { ModeToggle } from "../ui/ModeToggle";
 const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
   { to: "/listings", label: "Listings" },
+  { to: "/explore", label: "Explore" },
   { to: "/sell", label: "Sell Property" },
   { to: "/services", label: "Services" },
   { to: "/contact", label: "Contact" },
@@ -112,7 +113,7 @@ export function Navbar() {
           </Link>
 
           <nav
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-0.5 md:flex lg:gap-1"
             aria-label="Primary"
           >
             {NAV_LINKS.map((item) => {
@@ -124,7 +125,7 @@ export function Navbar() {
                   key={item.to}
                   to={item.to}
                   end={item.end}
-                  className={`relative inline-flex min-h-[40px] items-center rounded-xl px-3.5 text-sm transition-colors duration-150 ${
+                  className={`relative inline-flex min-h-[40px] items-center whitespace-nowrap rounded-xl px-2.5 text-sm transition-colors duration-150 lg:px-3.5 ${
                     overHero
                       ? active
                         ? "font-semibold text-white"

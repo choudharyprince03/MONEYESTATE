@@ -46,6 +46,7 @@ export function Footer() {
               <ul className="mt-4 space-y-3 text-sm">
                 {[
                   ["/listings", "Listings"],
+                  ["/explore", "Explore Gurgaon"],
                   ["/sell", "Sell Property"],
                   ["/services", "Services"],
                   ["/contact", "Contact"],

@@ -1,3 +1,11 @@
+import type {
+  ShortlistRecord,
+  Society,
+  SocietyConfig,
+  SocietyLeadInsert,
+  SocietyLeadRecord,
+} from './explorer';
+
 export type PropertyStatus = 'DRAFT' | 'PUBLISHED' | 'SOLD';
 export type TransactionType = 'BUY' | 'RENT';
 export type PropertyType = 'RESIDENTIAL' | 'COMMERCIAL' | 'PLOT' | 'BUILDER_FLOOR';
@@ -114,6 +122,40 @@ export interface Database {
           updated_at?: string;
         };
         Update: Partial<Omit<SiteSettings, 'id'>>;
+      };
+      societies: {
+        Row: Society & { created_at: string; updated_at: string };
+        Insert: Omit<Society, 'created_at' | 'updated_at'> & {
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Omit<Society, 'id' | 'created_at'>>;
+      };
+      society_configs: {
+        Row: Required<SocietyConfig>;
+        Insert: Omit<SocietyConfig, 'id'> & { id?: string };
+        Update: Partial<Omit<SocietyConfig, 'id'>>;
+      };
+      shortlists: {
+        Row: ShortlistRecord;
+        Insert: Omit<ShortlistRecord, 'id' | 'user_id' | 'notes' | 'created_at'> & {
+          id?: string;
+          user_id?: string;
+          notes?: string;
+          created_at?: string;
+        };
+        Update: Partial<Omit<ShortlistRecord, 'id' | 'user_id' | 'created_at'>>;
+      };
+      society_leads: {
+        Row: SocietyLeadRecord;
+        Insert: SocietyLeadInsert & {
+          id?: string;
+          status?: SocietyLeadRecord['status'];
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Omit<SocietyLeadRecord, 'id' | 'created_at'>>;
       };
     };
   };

@@ -3,14 +3,17 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, LogOut } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { adminListLeads, adminListProperties } from '../../lib/api';
+import { listSocietyLeads } from '../../lib/explorer/explorerApi';
 import { DocumentHead } from '../../components/seo/DocumentHead';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { PropertiesTab } from '../../components/admin/PropertiesTab';
 import { LeadsTab } from '../../components/admin/LeadsTab';
+import { SocietiesTab } from '../../components/admin/SocietiesTab';
 import { SettingsTab } from '../../components/admin/SettingsTab';
 import type { Lead, Property } from '../../types/database';
+import type { SocietyLeadRecord } from '../../types/explorer';
 
-type AdminTab = 'properties' | 'leads' | 'settings';
+type AdminTab = 'properties' | 'leads' | 'societies' | 'settings';
 
 export function AdminDashboard() {
   const { signOut } = useAuth();
@@ -23,6 +26,10 @@ export function AdminDashboard() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [leadsLoading, setLeadsLoading] = useState(true);
   const [leadsError, setLeadsError] = useState<string | null>(null);
+
+  const [societyLeads, setSocietyLeads] = useState<SocietyLeadRecord[]>([]);
+  const [societyLeadsLoading, setSocietyLeadsLoading] = useState(true);
+  const [societyLeadsError, setSocietyLeadsError] = useState<string | null>(null);
 
   const fetchProperties = useCallback(async () => {
     setPropsLoading(true);
@@ -50,10 +57,26 @@ export function AdminDashboard() {
     }
   }, []);
 
+  const fetchSocietyLeads = useCallback(async () => {
+    setSocietyLeadsLoading(true);
+    setSocietyLeadsError(null);
+    try {
+      const data = await listSocietyLeads();
+      setSocietyLeads(data);
+    } catch (err) {
+      setSocietyLeadsError(
+        err instanceof Error ? err.message : 'Failed to load society explorer leads.',
+      );
+    } finally {
+      setSocietyLeadsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void fetchProperties();
     void fetchLeads();
-  }, [fetchProperties, fetchLeads]);
+    void fetchSocietyLeads();
+  }, [fetchProperties, fetchLeads, fetchSocietyLeads]);
 
   const sampleCount = properties.filter((p) => p.is_sample).length;
 
@@ -104,10 +127,14 @@ export function AdminDashboard() {
             onChange={setActiveTab}
             rounded="full"
             className="w-full"
-            buttonClassName="px-2 sm:px-4 text-xs sm:text-sm"
+            buttonClassName="min-w-0 px-1.5 sm:px-4 text-[11px] sm:text-sm"
             options={[
               { value: 'properties', label: `Properties (${properties.length})` },
-              { value: 'leads', label: `Leads (${leads.length})` },
+              {
+                value: 'leads',
+                label: `Leads (${leads.length + societyLeads.length})`,
+              },
+              { value: 'societies', label: 'Societies' },
               { value: 'settings', label: 'Settings' },
             ]}
           />
@@ -132,8 +159,15 @@ export function AdminDashboard() {
             error={leadsError}
             onRetry={() => void fetchLeads()}
             onLeadsChange={setLeads}
+            societyLeads={societyLeads}
+            societyLeadsLoading={societyLeadsLoading}
+            societyLeadsError={societyLeadsError}
+            onRetrySocietyLeads={() => void fetchSocietyLeads()}
+            onSocietyLeadsChange={setSocietyLeads}
           />
         )}
+
+        {activeTab === 'societies' && <SocietiesTab />}
 
         {activeTab === 'settings' && (
           <SettingsTab
