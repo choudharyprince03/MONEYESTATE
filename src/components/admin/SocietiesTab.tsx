@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Check,
+  ExternalLink,
   Loader2,
+  Plus,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -18,6 +21,7 @@ import {
   type Corridor,
   type SocietyWithConfigs,
 } from '../../types/explorer';
+import { SocietyFormModal } from './SocietyFormModal';
 
 type QuickFilter = 'all' | 'active' | 'verified';
 
@@ -43,6 +47,8 @@ export function SocietiesTab() {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [recentlyAdded, setRecentlyAdded] = useState<{ id: string; name: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -128,6 +134,11 @@ export function SocietiesTab() {
     } finally {
       setSavingId(null);
     }
+  };
+
+  const handleCreated = (created: SocietyWithConfigs) => {
+    setSocieties((prev) => [created, ...prev.filter((item) => item.id !== created.id)]);
+    setRecentlyAdded({ id: created.id, name: created.name });
   };
 
   const handleDelete = async (id: string) => {
@@ -223,8 +234,42 @@ export function SocietiesTab() {
               </button>
             );
           })}
+
+          <button
+            type="button"
+            disabled={isFallback}
+            onClick={() => {
+              setActionError(null);
+              setAddModalOpen(true);
+            }}
+            className="apple-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Society</span>
+          </button>
         </div>
       </div>
+
+      {recentlyAdded && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-softline bg-soft px-4 py-3 text-sm text-ink"
+        >
+          <span className="inline-flex items-center gap-2 font-medium">
+            <Check className="h-4 w-4 text-accent" aria-hidden="true" />
+            <span>
+              <strong>{recentlyAdded.name}</strong> added and live on the Gurgaon map.
+            </span>
+          </span>
+          <Link
+            to={`/explore?focus=${encodeURIComponent(recentlyAdded.id)}`}
+            className="apple-press inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+          >
+            <span>View on Map</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
 
       {actionError && (
         <div
@@ -428,6 +473,12 @@ export function SocietiesTab() {
           })}
         </div>
       )}
+
+      <SocietyFormModal
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        onCreated={handleCreated}
+      />
     </div>
   );
 }

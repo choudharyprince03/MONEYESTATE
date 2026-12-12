@@ -278,6 +278,53 @@ export type AdminSocietyPatch = Partial<
   >
 >;
 
+export type NewSocietyInput = Omit<Society, 'created_at' | 'updated_at'>;
+export type NewSocietyConfigInput = Omit<SocietyConfig, 'id' | 'society_id'>;
+
+export async function createSocietyAdmin(
+  society: NewSocietyInput,
+  configs: NewSocietyConfigInput[],
+): Promise<SocietyWithConfigs> {
+  const { data: createdSociety, error: socErr } = await supabase
+    .from('societies')
+    .insert(society as never)
+    .select('*')
+    .single();
+
+  if (socErr) {
+    if (socErr.code === '23505' || socErr.message.toLowerCase().includes('duplicate')) {
+      throw new Error(`A society with slug "${society.id}" already exists.`);
+    }
+    throw new Error(socErr.message);
+  }
+
+  let createdConfigs: SocietyConfig[] = [];
+  if (configs.length > 0) {
+    const configRows = configs.map((c) => ({
+      ...c,
+      society_id: society.id,
+    }));
+
+    const { data: cfgData, error: cfgErr } = await supabase
+      .from('society_configs')
+      .insert(configRows as never)
+      .select('*');
+
+    if (cfgErr) {
+      // Roll back the society row so we don't leave a society with missing configs
+      await supabase.from('societies').delete().eq('id', society.id);
+      throw new Error(`Failed to save BHK configs: ${cfgErr.message}`);
+    }
+
+    createdConfigs = sortConfigsByBhk((cfgData ?? []) as unknown as SocietyConfig[]);
+  }
+
+  return {
+    ...(createdSociety as unknown as Society),
+    configs: createdConfigs,
+  };
+}
+
 export async function updateSocietyAdmin(
   id: string,
   patch: AdminSocietyPatch,
