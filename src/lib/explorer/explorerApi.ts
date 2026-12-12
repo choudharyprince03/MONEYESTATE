@@ -295,6 +295,17 @@ export async function updateSocietyAdmin(
   return data as unknown as Society;
 }
 
+export async function deleteSocietyAdmin(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('societies')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
 export async function upsertSocietyConfigAdmin(
   config: SocietyConfig,
 ): Promise<SocietyConfig> {

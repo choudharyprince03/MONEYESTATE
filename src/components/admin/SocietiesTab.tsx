@@ -6,8 +6,10 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import {
+  deleteSocietyAdmin,
   fetchSocietiesWithConfigs,
   updateSocietyAdmin,
 } from '../../lib/explorer/explorerApi';
@@ -39,6 +41,8 @@ export function SocietiesTab() {
   const [drafts, setDrafts] = useState<Record<string, SocietyDraft>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -123,6 +127,29 @@ export function SocietiesTab() {
       );
     } finally {
       setSavingId(null);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setActionError(null);
+    setDeletingId(id);
+    try {
+      await deleteSocietyAdmin(id);
+      setSocieties((prev) => prev.filter((item) => item.id !== id));
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : 'Could not delete society. Ensure 0002_gurgaon_explorer.sql is applied.',
+      );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -241,7 +268,9 @@ export function SocietiesTab() {
           {filtered.map((s) => {
             const draft = getDraft(s);
             const isSaving = savingId === s.id;
+            const isDeleting = deletingId === s.id;
             const isSaved = savedId === s.id;
+            const isBusy = isSaving || isDeleting;
             const dirty = Boolean(drafts[s.id]);
 
             return (
@@ -270,7 +299,7 @@ export function SocietiesTab() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {isSaved && (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
                         <Check className="h-4 w-4" aria-hidden="true" />
@@ -279,7 +308,7 @@ export function SocietiesTab() {
                     )}
                     <button
                       type="button"
-                      disabled={isSaving || !dirty || isFallback}
+                      disabled={isBusy || !dirty || isFallback}
                       onClick={() => void handleSave(s)}
                       className="apple-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -288,6 +317,40 @@ export function SocietiesTab() {
                       )}
                       <span>{isSaving ? 'Saving…' : 'Save Changes'}</span>
                     </button>
+
+                    {confirmDeleteId === s.id ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isBusy || isFallback}
+                          onClick={() => void handleDelete(s.id)}
+                          className="apple-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isDeleting && (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          )}
+                          <span>{isDeleting ? 'Deleting…' : 'Confirm Delete'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="apple-press inline-flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-muted hover:text-ink disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy || isFallback}
+                        onClick={() => setConfirmDeleteId(s.id)}
+                        className="apple-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/90 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Delete</span>
+                      </button>
+                    )}
                   </div>
                 </div>
 
